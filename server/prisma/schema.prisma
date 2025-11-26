@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model StatusCode {
+  id              Int     @id @default(autoincrement())
+  code            String  @unique
+  label           String
+  description     String?
+  accentColor     String  @default("#0f172a")
+  backgroundColor String  @default("#e0f2fe")
+  textColor       String  @default("#0f172a")
+  order           Int     @default(0)
+  isDefault       Boolean @default(false)
+  units           Unit[]
+}
+
+model RadioCode {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  label       String
+  description String?
+  color       String   @default("#0f172a")
+  textColor   String   @default("#f8fafc")
+  category    String   @default("Funk")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Unit {
+  id             Int         @id @default(autoincrement())
+  callsign       String
+  radioName      String
+  statusId       Int
+  status         StatusCode  @relation(fields: [statusId], references: [id])
+  remarks        String?     @db.VarChar(512)
+  priority       Int         @default(0)
+  dnPrimary      String?     @db.VarChar(32)
+  primaryName    String?     @db.VarChar(64)
+  primaryRank    String?     @db.VarChar(64)
+  dnCaller       String?     @db.VarChar(32)
+  callerName     String?     @db.VarChar(64)
+  callerRank     String?     @db.VarChar(64)
+  dnPassenger    String?     @db.VarChar(32)
+  passengerName  String?     @db.VarChar(64)
+  passengerRank  String?     @db.VarChar(64)
+  dnInterior     String?     @db.VarChar(32)
+  interiorName   String?     @db.VarChar(64)
+  interiorRank   String?     @db.VarChar(64)
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+// Dienstzeiten Ein-/Ausstempeln
+model DutyEntry {
+  id              Int       @id @default(autoincrement())
+  dn              String    @db.VarChar(32)
+  start           DateTime  @default(now())
+  end             DateTime?
+  durationSeconds Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  @@index([dn])
+  @@index([start])
+}
